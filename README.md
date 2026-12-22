@@ -1,207 +1,82 @@
 # CyberTalk
 
-### Güvenli İletişim Platformu
+**A real-time messaging app with accounts, usernames and rules that decide who may read what.**
 
-CyberTalk, React ve Firebase kullanılarak geliştirilen gerçek zamanlı
-bir iletişim ve mesajlaşma platformudur.
+Built with React and Firebase. Under active development.
 
-Proje; kullanıcı kimlik doğrulama, kullanıcı profilleri, benzersiz
-kullanıcı adları, birebir iletişim ve güvenli veri erişimi gibi
-temel yapıların oluşturulması üzerine geliştirilmektedir.
+[Türkçe özet](#türkçe-özet)
 
----
+## What it does
 
-## Proje Durumu
+| Area | Features |
+|---|---|
+| Accounts | Sign in with Google or with e-mail and password, reset a password, unique usernames, a profile with photo and "about" text |
+| Messaging | One-to-one chats in real time: text, emoji, GIFs, photos and documents; reply, forward, copy, react |
+| Changing your mind | Edit a message, delete it for yourself or for everyone |
+| Knowing where you stand | Online / offline, sent, delivered and read |
+| Chat list | Pin, mute and archive a chat, or remove it for yourself; find people by `@username` |
 
-**Geliştirme aşamasındadır.**
+Not there yet: notifications, an admin panel, moderation, voice and video calls.
 
-CyberTalk şu anda temel uygulama altyapısının oluşturulması ve
-ana kullanıcı deneyiminin geliştirilmesi aşamasındadır.
+## How access is controlled
 
-### Tamamlanan Temel Bileşenler
+A web client can be changed by whoever runs it, so the checks that count are not in the React code but in
+[`firestore.rules`](firestore.rules), on the server side of Firestore:
 
-- CyberTalk arayüz ve marka yapısı
-- Bağımsız Firebase altyapısı
-- Google ile giriş
-- E-posta ve şifre ile kayıt / giriş
-- Şifre sıfırlama
-- Kullanıcı profili
-- Benzersiz kullanıcı adı sistemi
-- Cloud Firestore bağlantısı
-- Firestore güvenlik kuralları
-- Temel kullanıcı ve konuşma veri yapısı
+- Nobody reads anything without signing in.
+- A profile can be changed only by its owner, and nobody can give themselves the `admin` role.
+- Only participants of a conversation can read its messages.
+- Only the sender can edit a message or delete it for everyone.
+- Read receipts and reactions can be written only under your own user id.
 
-### Geliştirme Aşamasındaki Özellikler
+Known gap: every signed-in user can read every profile document, the e-mail field included. It should move to a
+document only its owner can read.
 
-- Birebir mesajlaşma
-- Sohbet listesi
-- Kullanıcı arama
-- Gelişmiş profil ve hesap ayarları
-- Yönetici yetkilendirmesi
-- Yönetici paneli
-- Mesaj moderasyonu
-- Medya ve dosya paylaşımı
-- Bildirim sistemi
-- Sesli ve görüntülü görüşme
+Messages are protected by these rules and by TLS on the way. They are **not** end-to-end encrypted: whoever
+administers the Firebase project can read them.
 
-Bu özellikler geliştirme sürecinde aşamalı olarak sisteme
-eklenecektir.
-
----
-
-## Teknolojiler
-
-- React
-- JavaScript
-- Firebase Authentication
-- Cloud Firestore
-- Firebase Cloud Functions
-- CSS
-
----
-
-## Proje Yapısı
+## Data
 
 ```text
-CyberTalk/
-│
-├── functions/
-├── public/
-├── src/
-│   ├── components/
-│   ├── services/
-│   ├── styles/
-│   ├── App.js
-│   └── index.js
-│
-├── .gitignore
-├── firebase.json
-├── package.json
-├── package-lock.json
-├── ORIGIN.md
-└── README.md
+users/{uid}                        profile
+usernames/{username}               keeps usernames unique
+conversations/{conversationId}     participants, last message, pinned / muted / archived
+messages/{messageId}               text or attachment, edits, reactions, receipts
 ```
 
----
+Photos and documents are stored in Cloudinary, presence in the Firebase Realtime Database.
 
-## Kimlik Doğrulama
-
-CyberTalk kullanıcı hesaplarını Firebase Authentication
-üzerinden yönetmektedir.
-
-Desteklenen yöntemler:
-
-- Google ile giriş
-- E-posta ve şifre ile kayıt
-- E-posta ve şifre ile giriş
-- Şifre sıfırlama
-
-Kayıt sonrasında kullanıcı için CyberTalk profili ve
-benzersiz kullanıcı adı oluşturulmaktadır.
-
----
-
-## Kullanıcı Profili
-
-Kullanıcı profilleri Cloud Firestore üzerinde tutulmaktadır.
-
-Temel profil yapısı:
-
-```text
-users/{uid}
-├── uid
-├── displayName
-├── username
-├── email
-├── photoURL
-├── role
-├── createdAt
-└── updatedAt
-```
-
-Kullanıcı adları ayrıca benzersizlik kontrolü amacıyla:
-
-```text
-usernames/{username}
-```
-
-yapısı üzerinden yönetilmektedir.
-
----
-
-## Veri Yapısı
-
-CyberTalk'un temel Firestore yapısı:
-
-```text
-users/{uid}
-usernames/{username}
-conversations/{conversationId}
-messages/{messageId}
-```
-
-Bu yapı kullanıcı, konuşma ve mesaj verilerinin birbirinden
-ayrıştırılarak yönetilmesini sağlar.
-
----
-
-## Güvenlik
-
-CyberTalk, Firebase Authentication ile kimlik doğrulama ve
-Cloud Firestore Security Rules ile yetkilendirme yaklaşımını
-birlikte kullanmaktadır.
-
-Temel güvenlik yaklaşımı:
-
-- Kimliği doğrulanmamış kullanıcıların kısıtlanması
-- Kullanıcının kendi profilini yönetebilmesi
-- Kullanıcı adı kayıtlarının korunması
-- Konuşma katılımcılarının erişimlerinin sınırlandırılması
-- Mesaj erişiminin konuşma katılımına göre kontrol edilmesi
-- Yetkisiz veri yazma işlemlerinin engellenmesi
-
-Güvenlik kuralları, yeni özellikler eklendikçe genişletilecektir.
-
----
-
-## Yerel Çalıştırma
-
-Gerekli paketleri yüklemek için:
+## Run it
 
 ```bash
-npm install
-```
-
-Geliştirme sunucusunu başlatmak için:
-
-```bash
+git clone https://github.com/cagri-yalcin/CyberTalk.git
+cd CyberTalk
+npm ci
 npm start
 ```
 
-Uygulama yerel geliştirme ortamında çalıştırılır.
+The app connects to the Firebase project in `src/services/firebase.js`. To use your own, put your web configuration
+there, enable the Google and e-mail sign-in methods, and deploy the rules with `firebase deploy --only firestore:rules`.
 
----
+## Structure
 
-## Proje Geçmişi
+```text
+src/
+├── components/     Auth, Chat, Layout, Profile, Users
+├── services/       Firebase, chat, uploads
+└── styles/
+firestore.rules     who may read and write what
+functions/          Cloud Functions (from the starting project, not adapted yet)
+```
 
-CyberTalk, başlangıç aşamasında
-[React Firebase Chatroom](https://github.com/bartuserttas/react-firebase-chatroom)
-projesindeki React ve Firebase tabanlı yapı temel alınarak geliştirilmiştir.
+## Where it comes from
 
-Sonraki aşamalarda proje bağımsız bir yapıya taşınmış; arayüz,
-kimlik doğrulama, kullanıcı sistemi, Firestore veri modeli ve
-güvenlik yapısı CyberTalk'a göre yeniden geliştirilmiştir.
+CyberTalk started from [React Firebase Chatroom](https://github.com/bartuserttas/react-firebase-chatroom), a public chat
+room for learning. The interface, the accounts, the data model and the security rules were written again for CyberTalk; see
+[ORIGIN.md](ORIGIN.md).
 
-Ayrıntılar için [ORIGIN.md](./ORIGIN.md) dosyasına bakabilirsiniz.
+## Türkçe özet
 
----
-
-## Geliştirme Süreci
-
-CyberTalk aktif olarak geliştirilmektedir.
-
-Yeni özellikler eklendikçe kullanıcı deneyimi, güvenlik,
-veri mimarisi ve uygulama altyapısı aşamalı olarak geliştirilecektir.
-
-Git geçmişi, önemli geliştirme aşamalarını ayrı commitler
-üzerinden takip edecek şekilde tutulmaktadır.
+CyberTalk, React ve Firebase ile yazılmış gerçek zamanlı bir mesajlaşma uygulaması: Google ya da e-posta ile giriş, benzersiz
+kullanıcı adı, birebir sohbet, fotoğraf ve belge gönderme, mesaj düzenleme ve silme, tepki, okundu ve teslim edildi bilgisi.
+Kimin neyi okuyabileceğini `firestore.rules` sunucu tarafında belirler. Mesajlar uçtan uca şifreli **değildir**.

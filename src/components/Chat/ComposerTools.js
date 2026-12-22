@@ -57,7 +57,7 @@ export default function ComposerTools({
                 </span>
 
                 <span>
-                    Belge
+                    Document
                 </span>
             </button>
 
@@ -74,7 +74,7 @@ export default function ComposerTools({
                 </span>
 
                 <span>
-                    Fotoğraf
+                    Photo
                 </span>
             </button>
 

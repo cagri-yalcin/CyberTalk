@@ -4,7 +4,7 @@ export function getConversationId(uidA, uidB) {
 
 export function formatMessageTime(timestamp) {
   if (!timestamp || !timestamp.toDate) return '';
-  return timestamp.toDate().toLocaleTimeString('tr-TR', {
+  return timestamp.toDate().toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
   });

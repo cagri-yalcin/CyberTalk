@@ -62,7 +62,7 @@ function formatDate(
   return timestamp
     .toDate()
     .toLocaleDateString(
-      'tr-TR',
+      'en-GB',
       {
         day: '2-digit',
         month: 'long',
@@ -167,13 +167,13 @@ export default function ProfilePanel({
       )
       .catch((error) => {
         console.error(
-          'Profil alınamadı:',
+          'Could not load the profile:',
           error
         );
 
         if (alive) {
           showNotice(
-            'Profil bilgileri alınamadı.',
+            'The profile could not be loaded.',
             'error'
           );
         }
@@ -233,7 +233,7 @@ export default function ProfilePanel({
       cleanName.length < 2
     ) {
       showNotice(
-        'Ad soyad en az 2 karakter olmalı.',
+        'The full name needs at least 2 characters.',
         'error'
       );
       return;
@@ -269,16 +269,16 @@ export default function ProfilePanel({
       setEditingName(false);
 
       showNotice(
-        'Ad soyad başarıyla güncellendi.'
+        'Your name was updated.'
       );
     } catch (error) {
       console.error(
-        'Ad soyad güncellenemedi:',
+        'The name could not be updated:',
         error
       );
 
       showNotice(
-        'Ad soyad güncellenemedi.',
+        'The name could not be updated.',
         'error'
       );
     } finally {
@@ -303,7 +303,7 @@ export default function ProfilePanel({
       150
     ) {
       showNotice(
-        'Hakkında alanı en fazla 150 karakter olabilir.',
+        '"About" can have at most 150 characters.',
         'error'
       );
       return;
@@ -339,16 +339,16 @@ export default function ProfilePanel({
       setEditingAbout(false);
 
       showNotice(
-        'Hakkında bilgisi başarıyla güncellendi.'
+        '"About" was updated.'
       );
     } catch (error) {
       console.error(
-        'Hakkında güncellenemedi:',
+        '"About" could not be updated:',
         error
       );
 
       showNotice(
-        'Hakkında güncellenemedi.',
+        '"About" could not be updated.',
         'error'
       );
     } finally {
@@ -388,16 +388,16 @@ export default function ProfilePanel({
         );
 
         showNotice(
-          'Cinsiyet başarıyla güncellendi.'
+          'Gender was updated.'
         );
       } catch (error) {
         console.error(
-          'Cinsiyet güncellenemedi:',
+          'Gender could not be updated:',
           error
         );
 
         showNotice(
-          'Cinsiyet güncellenemedi.',
+          'Gender could not be updated.',
           'error'
         );
       }
@@ -450,17 +450,17 @@ export default function ProfilePanel({
         );
 
         showNotice(
-          'Profil fotoğrafı başarıyla değiştirildi.'
+          'The profile photo was changed.'
         );
       } catch (error) {
         console.error(
-          'Profil fotoğrafı değiştirilemedi:',
+          'The profile photo could not be changed:',
           error
         );
 
         showNotice(
           error.message ||
-          'Profil fotoğrafı değiştirilemedi.',
+          'The profile photo could not be changed.',
           'error'
         );
       } finally {
@@ -504,16 +504,16 @@ export default function ProfilePanel({
         );
 
         showNotice(
-          'Profil fotoğrafı başarıyla kaldırıldı.'
+          'The profile photo was removed.'
         );
       } catch (error) {
         console.error(
-          'Profil fotoğrafı kaldırılamadı:',
+          'The profile photo could not be removed:',
           error
         );
 
         showNotice(
-          'Profil fotoğrafı kaldırılamadı.',
+          'The profile photo could not be removed.',
           'error'
         );
       } finally {
@@ -524,7 +524,7 @@ export default function ProfilePanel({
   const displayName =
     profile?.displayName ||
     user.displayName ||
-    'CyberTalk Kullanıcısı';
+    'CyberTalk user';
 
   const username =
     profile?.username || '';
@@ -534,14 +534,14 @@ export default function ProfilePanel({
 
   const genderLabel =
     profile?.gender === 'male'
-      ? 'Erkek'
+      ? 'Male'
       : profile?.gender ===
         'female'
-        ? 'Kadın'
+        ? 'Female'
         : profile?.gender ===
           'prefer-not-to-say'
-          ? 'Belirtmek istemiyor'
-          : 'Belirtilmedi';
+          ? 'Prefers not to say'
+          : 'Not given';
 
   return (
     <div
@@ -558,14 +558,14 @@ export default function ProfilePanel({
           <div>
             <div className="profile-kicker">
               {isOwnProfile
-                ? 'HESABIM'
-                : 'KULLANICI PROFİLİ'}
+                ? 'MY ACCOUNT'
+                : 'USER PROFILE'}
             </div>
 
             <h2>
               {isOwnProfile
-                ? 'Profilim'
-                : 'Profil'}
+                ? 'My profile'
+                : 'Profile'}
             </h2>
           </div>
 
@@ -573,7 +573,7 @@ export default function ProfilePanel({
             type="button"
             className="profile-close"
             onClick={onClose}
-            aria-label="Kapat"
+            aria-label="Close"
           >
             ×
           </button>
@@ -608,33 +608,33 @@ export default function ProfilePanel({
 
               <span>
                 @{username ||
-                  'kullanici'}
+                  'user'}
               </span>
 
               <span className="profile-status">
                 <i></i>
-                Çevrimiçi
+                Online
               </span>
             </div>
           </div>
 
           {loading ? (
             <div className="profile-loading">
-              Profil yükleniyor...
+              Loading profile...
             </div>
           ) : (
             <>
               {isOwnProfile && (
                 <div className="profile-section">
                   <div className="profile-section-title">
-                    PROFİL FOTOĞRAFI
+                    PROFILE PHOTO
                   </div>
 
                   <div className="profile-photo-actions">
                     <label className="profile-action-btn">
                       {photoSaving
-                        ? 'İşleniyor...'
-                        : 'Fotoğraf değiştir'}
+                        ? 'Processing...'
+                        : 'Change photo'}
 
                       <input
                         type="file"
@@ -660,7 +660,7 @@ export default function ProfilePanel({
                           photoSaving
                         }
                       >
-                        Fotoğrafı kaldır
+                        Remove photo
                       </button>
                     )}
                   </div>
@@ -669,13 +669,13 @@ export default function ProfilePanel({
 
               <div className="profile-section">
                 <div className="profile-section-title">
-                  HESAP BİLGİLERİ
+                  ACCOUNT DETAILS
                 </div>
 
                 {isOwnProfile && (
                   <div className="profile-field">
                     <span>
-                      E-posta
+                      E-mail
                     </span>
 
                     <strong>
@@ -688,7 +688,7 @@ export default function ProfilePanel({
 
                 <div className="profile-field">
                   <span>
-                    Kullanıcı adı
+                    Username
                   </span>
 
                   <strong className="full-username">
@@ -699,7 +699,7 @@ export default function ProfilePanel({
 
                 <div className="profile-field">
                   <span>
-                    Katılım
+                    Joined
                   </span>
 
                   <strong>
@@ -712,7 +712,7 @@ export default function ProfilePanel({
 
               <div className="profile-section">
                 <div className="profile-section-title">
-                  PROFİL
+                  PROFILE
                 </div>
 
                 {isOwnProfile ? (
@@ -720,7 +720,7 @@ export default function ProfilePanel({
                     <div className="profile-action-row">
                       <div>
                         <span>
-                          Ad Soyad
+                          Full name
                         </span>
 
                         <strong>
@@ -741,7 +741,7 @@ export default function ProfilePanel({
                           );
                         }}
                       >
-                        Düzenle
+                        Edit
                       </button>
                     </div>
                   ) : (
@@ -752,7 +752,7 @@ export default function ProfilePanel({
                       }
                     >
                       <label>
-                        Ad Soyad
+                        Full name
 
                         <input
                           value={name}
@@ -780,7 +780,7 @@ export default function ProfilePanel({
                             saving
                           }
                         >
-                          Vazgeç
+                          Cancel
                         </button>
 
                         <button
@@ -791,8 +791,8 @@ export default function ProfilePanel({
                           }
                         >
                           {saving
-                            ? 'Kaydediliyor...'
-                            : 'Kaydet'}
+                            ? 'Saving...'
+                            : 'Save'}
                         </button>
                       </div>
                     </form>
@@ -801,7 +801,7 @@ export default function ProfilePanel({
                   <div className="profile-action-row read-only">
                     <div>
                       <span>
-                        Ad Soyad
+                        Full name
                       </span>
 
                       <strong>
@@ -816,12 +816,12 @@ export default function ProfilePanel({
                     <div className="profile-action-row">
                       <div>
                         <span>
-                          Hakkında
+                          About
                         </span>
 
                         <strong>
                           {currentAbout ||
-                            'Henüz bilgi eklenmedi.'}
+                            'Nothing added yet.'}
                         </strong>
                       </div>
 
@@ -838,7 +838,7 @@ export default function ProfilePanel({
                           );
                         }}
                       >
-                        Düzenle
+                        Edit
                       </button>
                     </div>
                   ) : (
@@ -849,7 +849,7 @@ export default function ProfilePanel({
                       }
                     >
                       <label>
-                        Hakkında
+                        About
 
                         <textarea
                           value={
@@ -882,7 +882,7 @@ export default function ProfilePanel({
                             saving
                           }
                         >
-                          Vazgeç
+                          Cancel
                         </button>
 
                         <button
@@ -893,8 +893,8 @@ export default function ProfilePanel({
                           }
                         >
                           {saving
-                            ? 'Kaydediliyor...'
-                            : 'Kaydet'}
+                            ? 'Saving...'
+                            : 'Save'}
                         </button>
                       </div>
                     </form>
@@ -903,12 +903,12 @@ export default function ProfilePanel({
                   <div className="profile-action-row read-only">
                     <div>
                       <span>
-                        Hakkında
+                        About
                       </span>
 
                       <strong>
                         {currentAbout ||
-                          'Henüz bilgi eklenmedi.'}
+                          'Nothing added yet.'}
                       </strong>
                     </div>
                   </div>
@@ -917,7 +917,7 @@ export default function ProfilePanel({
                 <div className="profile-action-row">
                   <div>
                     <span>
-                      Cinsiyet
+                      Gender
                     </span>
 
                     <strong>
@@ -940,19 +940,19 @@ export default function ProfilePanel({
                       }
                     >
                       <option value="">
-                        Seçiniz
+                        Select
                       </option>
 
                       <option value="male">
-                        Erkek
+                        Male
                       </option>
 
                       <option value="female">
-                        Kadın
+                        Female
                       </option>
 
                       <option value="prefer-not-to-say">
-                        Belirtmek istemiyorum
+                        Prefer not to say
                       </option>
                     </select>
                   )}
@@ -962,7 +962,7 @@ export default function ProfilePanel({
               {isOwnProfile && (
                 <div className="profile-section danger-section">
                   <div className="profile-section-title">
-                    HESAP
+                    ACCOUNT
                   </div>
 
                   <button
@@ -973,7 +973,7 @@ export default function ProfilePanel({
                     }
                   >
                     <span>↪</span>
-                    Çıkış Yap
+                    Sign out
                   </button>
                 </div>
               )}

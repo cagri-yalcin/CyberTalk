@@ -13,7 +13,7 @@ function loadImage(file) {
 
         image.onerror = () => {
             URL.revokeObjectURL(objectUrl);
-            reject(new Error('Fotoğraf okunamadı.'));
+            reject(new Error('The photo could not be read.'));
         };
 
         image.src = objectUrl;
@@ -35,13 +35,13 @@ export async function compressProfileImage(file) {
 
     if (!allowedTypes.includes(file.type)) {
         throw new Error(
-            'Profil fotoğrafı JPG, PNG veya WEBP olmalı.'
+            'The profile photo must be a JPG, PNG or WEBP file.'
         );
     }
 
     if (file.size > 5 * 1024 * 1024) {
         throw new Error(
-            'Profil fotoğrafı en fazla 5 MB olabilir.'
+            'The profile photo can be at most 5 MB.'
         );
     }
 
@@ -72,7 +72,7 @@ export async function compressProfileImage(file) {
 
     if (!context) {
         throw new Error(
-            'Fotoğraf işlenemedi.'
+            'The photo could not be processed.'
         );
     }
 
@@ -142,7 +142,7 @@ export async function compressProfileImage(file) {
 
     if (!result) {
         throw new Error(
-            'Fotoğraf çok büyük. Daha küçük bir fotoğraf seç.'
+            'The photo is too large. Choose a smaller one.'
         );
     }
 

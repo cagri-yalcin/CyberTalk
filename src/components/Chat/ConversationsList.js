@@ -52,7 +52,7 @@ function formatTime(
     return timestamp
         .toDate()
         .toLocaleTimeString(
-            'tr-TR',
+            'en-GB',
             {
                 hour: '2-digit',
                 minute: '2-digit',
@@ -364,13 +364,13 @@ export default function ConversationsList({
                     }
                 } catch (rebuildError) {
                     console.error(
-                        'Sohbet listesi oluşturulamadı:',
+                        'The chat list could not be built:',
                         rebuildError
                     );
 
                     if (alive) {
                         setError(
-                            'Sohbetler yüklenemedi.'
+                            'Chats could not be loaded.'
                         );
 
                         setItems([]);
@@ -412,13 +412,13 @@ export default function ConversationsList({
                     },
                     (snapshotError) => {
                         console.error(
-                            'Sohbet belgeleri alınamadı:',
+                            'Could not load chat documents:',
                             snapshotError
                         );
 
                         if (alive) {
                             setError(
-                                'Sohbet verileri okunamadı.'
+                                'Chat data could not be read.'
                             );
 
                             setLoading(false);
@@ -427,7 +427,7 @@ export default function ConversationsList({
                 );
 
         /*
-         * Gönderilen mesajlar
+         * Sent messages
          */
         const unsubSent =
             db
@@ -466,13 +466,13 @@ export default function ConversationsList({
                     },
                     (snapshotError) => {
                         console.error(
-                            'Gönderilen mesajlar alınamadı:',
+                            'Could not load sent messages:',
                             snapshotError
                         );
 
                         if (alive) {
                             setError(
-                                'Mesaj geçmişi okunamadı.'
+                                'The message history could not be read.'
                             );
 
                             setLoading(false);
@@ -481,7 +481,7 @@ export default function ConversationsList({
                 );
 
         /*
-         * Alınan mesajlar
+         * Received messages
          */
         const unsubReceived =
             db
@@ -520,13 +520,13 @@ export default function ConversationsList({
                     },
                     (snapshotError) => {
                         console.error(
-                            'Alınan mesajlar alınamadı:',
+                            'Could not load received messages:',
                             snapshotError
                         );
 
                         if (alive) {
                             setError(
-                                'Mesaj geçmişi okunamadı.'
+                                'The message history could not be read.'
                             );
 
                             setLoading(false);
@@ -535,9 +535,8 @@ export default function ConversationsList({
                 );
 
         /*
-         * Emniyet kemeri:
-         * hiçbir listener sonuç vermezse bile
-         * loading sonsuza kadar kalmasın.
+         * Safety belt: even if no listener answers, loading must not stay on
+         * forever.
          */
         const timeout =
             window.setTimeout(
@@ -572,7 +571,7 @@ export default function ConversationsList({
     if (loading) {
         return (
             <div className="chat-list-state">
-                Sohbetler yükleniyor...
+                Loading chats...
             </div>
         );
     }
@@ -589,8 +588,8 @@ export default function ConversationsList({
         return (
             <div className="chat-list-state">
                 {archived
-                    ? 'Arşivlenmiş sohbet yok.'
-                    : 'Henüz bir sohbetin yok.'}
+                    ? 'No archived chats.'
+                    : 'You have no chats yet.'}
             </div>
         );
     }
@@ -632,7 +631,7 @@ export default function ConversationsList({
                                 <div className="chat-list-top">
                                     <strong>
                                         {otherUser.displayName ||
-                                            'CyberTalk Kullanıcısı'}
+                                            'CyberTalk user'}
                                     </strong>
 
                                     <span>
@@ -645,7 +644,7 @@ export default function ConversationsList({
                                 <div className="chat-list-bottom">
                                     <span className="chat-list-preview">
                                         {conversation.lastMessage ||
-                                            'Sohbeti başlat'}
+                                            'Start the chat'}
                                     </span>
 
                                     <span className="chat-list-meta">

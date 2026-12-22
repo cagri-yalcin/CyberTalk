@@ -62,13 +62,13 @@ function getMessageText(message) {
   if (
     message.type === 'image'
   ) {
-    return 'Fotoğraf';
+    return 'Photo';
   }
 
   if (
     message.type === 'file'
   ) {
-    return message.fileName || 'Dosya';
+    return message.fileName || 'File';
   }
 
   return message.text || '';
@@ -201,8 +201,8 @@ export default function Conversation({
   const messageMenuRef =
     useRef(null);
 
-  // Duplicate submit kilidi: aynı kullanıcı eylemi iki kez tetiklense bile
-  // yalnızca bir upload/batch işlemi çalışır.
+  // Lock against a double submit: even if one user action fires twice,
+  // only one upload/batch runs.
   const sendingRef =
     useRef(false);
 
@@ -238,7 +238,7 @@ export default function Conversation({
     };
 
   /*
-   * Aktif sohbet metadata
+   * Metadata of the active chat
    */
   useEffect(() => {
     const unsubscribe =
@@ -257,7 +257,7 @@ export default function Conversation({
           },
           (error) => {
             console.error(
-              'Konuşma bilgisi alınamadı:',
+              'Could not load the conversation:',
               error
             );
           }
@@ -269,8 +269,7 @@ export default function Conversation({
   ]);
 
   /*
-   * Bu kullanıcının "benden sil"
-   * kayıtlarını dinle.
+   * Listen to what this user has "deleted for me".
    */
   useEffect(() => {
     const unsubscribe =
@@ -311,7 +310,7 @@ export default function Conversation({
           },
           (error) => {
             console.error(
-              'Mesaj silme kayıtları alınamadı:',
+              'Could not load deleted messages:',
               error
             );
 
@@ -332,28 +331,15 @@ export default function Conversation({
   ]);
 
   /*
-   * Mesajları canlı olarak al.
-   *
-   * İki sorgu kullanıyoruz:
-   * - benim gönderdiğim
-   * - bana gelen
+   * Receive messages live.
    */
   /*
- * Aktif sohbetin bütün mesajlarını
- * tek Firestore sorgusuyla dinle.
- *
- * Böylece:
- * - gönderilen mesaj
- * - alınan mesaj
- * - iletilen mesaj
- *
- * aynı stream üzerinden gelir.
- *
- * Bu yapı sohbet değiştirince
- * mesajların kaybolmasını ve
- * forward mesajının sidebar'da olup
- * içeride görünmemesini engeller.
- */
+   * Listen to all messages of the active chat with one Firestore
+   * query, so that sent, received and forwarded messages come through
+   * the same stream. This keeps messages from vanishing when the chat
+   * changes, and a forwarded message from showing in the sidebar but
+   * not in the chat.
+   */
   useEffect(() => {
     if (!deletionsLoaded) {
       return undefined;
@@ -406,7 +392,7 @@ export default function Conversation({
           },
           (error) => {
             console.error(
-              'Mesajlar alınamadı:',
+              'Could not load messages:',
               error
             );
           }
@@ -418,11 +404,9 @@ export default function Conversation({
     deletionsLoaded,
   ]);
   /*
- * Okundu bilgisi
- *
- * Aktif sohbet açıldığında karşı taraftan
- * gelen okunmamış mesajları okundu olarak işaretle.
- */
+   * Read receipts: when a chat is opened, mark the unread messages of
+   * the other person as read.
+   */
   useEffect(() => {
     if (!deletionsLoaded) {
       return undefined;
@@ -474,7 +458,7 @@ export default function Conversation({
     batch.commit().catch(
       (error) => {
         console.error(
-          'Mesajlar okundu olarak işaretlenemedi:',
+          'Could not mark messages as read:',
           error
         );
       }
@@ -569,7 +553,7 @@ export default function Conversation({
           await batch.commit();
         } catch (error) {
           console.error(
-            'Mesajlar teslim edildi olarak işaretlenemedi:',
+            'Could not mark messages as delivered:',
             error
           );
         }
@@ -601,7 +585,7 @@ export default function Conversation({
   ]);
 
   /*
-   * Menülerin dışına tıklanınca kapat.
+   * Close menus on a click outside.
    */
   useEffect(() => {
     const handleOutsideClick =
@@ -666,16 +650,16 @@ export default function Conversation({
     );
 
   /*
-   * Mesaj gönder
+   * Send a message
    */
   /*
-   * Metin + fotoğraf(lar) gönder
-    */
+   * Send text + photo(s)
+   */
   /*
-  * Metin + fotoğraf(lar) gönder
-  */
+   * Send text + photo(s)
+   */
   /*
-   * Metin + fotoğraf(lar) + belge gönder
+   * Send text + photo(s) + document
    */
   const sendMessageInternal =
     async () => {
@@ -697,7 +681,7 @@ export default function Conversation({
       }
 
       /*
-       * BELGE GÖNDERİMİ
+       * SENDING A DOCUMENT
        */
       if (hasFile) {
         try {
@@ -761,7 +745,7 @@ export default function Conversation({
 
               userName:
                 currentUser.displayName ||
-                'CyberTalk Kullanıcısı',
+                'CyberTalk user',
 
               photoURL:
                 currentUser.photoURL ||
@@ -820,12 +804,12 @@ export default function Conversation({
           return;
         } catch (error) {
           console.error(
-            'Belge gönderilemedi:',
+            'The document could not be sent:',
             error
           );
 
           alert(
-            `Belge gönderilemedi.\n${error.code || ''}\n${error.message || error}`
+            `The document could not be sent.\n${error.code || ''}\n${error.message || error}`
           );
 
           return;
@@ -838,7 +822,7 @@ export default function Conversation({
           .doc().id;
 
       /*
-       * FOTOĞRAF GÖNDERİMİ
+       * SENDING PHOTOS
        */
       if (hasPhotos) {
         try {
@@ -919,7 +903,7 @@ export default function Conversation({
 
                 userName:
                   currentUser.displayName ||
-                  'CyberTalk Kullanıcısı',
+                  'CyberTalk user',
 
                 photoURL:
                   currentUser.photoURL ||
@@ -944,7 +928,7 @@ export default function Conversation({
               lastMessage:
                 text
                   ? `📷 ${text}`
-                  : '📷 Fotoğraf',
+                  : '📷 Photo',
 
               lastSenderId:
                 currentUser.uid,
@@ -990,14 +974,14 @@ export default function Conversation({
           return;
         } catch (error) {
           console.error(
-            'Fotoğraf gönderilemedi:',
+            'The photo could not be sent:',
             error
           );
 
           setDraft(text);
 
           alert(
-            `Fotoğraf gönderilemedi.\n${error.code || ''}\n${error.message || error}`
+            `The photo could not be sent.\n${error.code || ''}\n${error.message || error}`
           );
 
           return;
@@ -1005,7 +989,7 @@ export default function Conversation({
       }
 
       /*
-       * NORMAL METİN MESAJI
+       * PLAIN TEXT MESSAGE
        */
       const optimisticMessage = {
         id:
@@ -1048,7 +1032,7 @@ export default function Conversation({
               senderName:
                 replyTo.userName ||
                 otherUser.displayName ||
-                'Kullanıcı',
+                'User',
 
               text:
                 getMessageText(
@@ -1146,7 +1130,7 @@ export default function Conversation({
 
             userName:
               currentUser.displayName ||
-              'CyberTalk Kullanıcısı',
+              'CyberTalk user',
 
             photoURL:
               currentUser.photoURL ||
@@ -1178,7 +1162,7 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'Mesaj gönderilemedi:',
+          'The message could not be sent:',
           error
         );
 
@@ -1194,12 +1178,12 @@ export default function Conversation({
         setDraft(text);
 
         alert(
-          `Mesaj gönderilemedi.\n${error.code || ''}\n${error.message || error}`
+          `The message could not be sent.\n${error.code || ''}\n${error.message || error}`
         );
       }
     };
   /*
-   * Emoji seç
+   * Pick an emoji
    */
   const handleEmojiSelect =
     (emoji) => {
@@ -1213,7 +1197,7 @@ export default function Conversation({
       );
     };
   /*
-   * GIF gönder
+   * Send a GIF
    */
 
   const sendGif =
@@ -1326,7 +1310,7 @@ export default function Conversation({
 
             userName:
               currentUser.displayName ||
-              'CyberTalk Kullanıcısı',
+              'CyberTalk user',
 
             photoURL:
               currentUser.photoURL ||
@@ -1352,7 +1336,7 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'GIF gönderilemedi:',
+          'The GIF could not be sent:',
           error
         );
 
@@ -1368,7 +1352,7 @@ export default function Conversation({
     };
 
   /*
-   * Sabitle / sessize al / arşiv
+   * Pin / mute / archive
    */
   const toggleFlag =
     async (
@@ -1413,14 +1397,14 @@ export default function Conversation({
         }
       } catch (error) {
         console.error(
-          'Sohbet ayarı değiştirilemedi:',
+          'The chat setting could not be changed:',
           error
         );
       }
     };
 
   /*
-   * Sohbeti sadece benden kaldır.
+   * Remove the chat for me only.
    */
   const deleteConversationForMe =
     async () => {
@@ -1449,14 +1433,14 @@ export default function Conversation({
         onCloseConversation?.();
       } catch (error) {
         console.error(
-          'Sohbet silinemedi:',
+          'The chat could not be deleted:',
           error
         );
       }
     };
 
   /*
-   * Mesajı sadece benden sil.
+   * Delete the message for me only.
    */
   const deleteMessageForMe =
     async (message) => {
@@ -1496,14 +1480,14 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'Mesaj benden silinemedi:',
+          'The message could not be deleted for me:',
           error
         );
       }
     };
 
   /*
-   * Kendi mesajını herkesten sil.
+   * Delete my own message for everyone.
    */
   const deleteMessageForEveryone =
     async (message) => {
@@ -1544,20 +1528,17 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'Mesaj herkesten silinemedi:',
+          'The message could not be deleted for everyone:',
           error
         );
       }
     };
 
   /*
-   * Reaction
-   *
-   * Şimdilik mesaj belgesi üzerinde
-   * reactions map kullanıyoruz.
+   * Reactions: for now a map on the message document.
    */
   /*
-   * Mesaj reaction
+   * Message reactions
    */
   const handleReaction =
     async (
@@ -1622,12 +1603,12 @@ export default function Conversation({
         setMessageMenu(null);
       } catch (error) {
         console.error(
-          'Reaction kaydedilemedi:',
+          'The reaction could not be saved:',
           error
         );
 
         alert(
-          `Reaction kaydedilemedi:\n${error.code || ''
+          `The reaction could not be saved:\n${error.code || ''
           }\n${error.message ||
           error
           }`
@@ -1656,7 +1637,7 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'Mesaj kopyalanamadı:',
+          'The message could not be copied:',
           error
         );
       }
@@ -1667,7 +1648,7 @@ export default function Conversation({
     };
 
   /*
-   * Cevapla
+   * Reply
    */
   const startReply =
     (message) => {
@@ -1689,7 +1670,7 @@ export default function Conversation({
     };
 
   /*
-   * Mesajı düzenleme moduna al.
+   * Put the message into edit mode.
    */
   const startEdit =
     (message) => {
@@ -1719,7 +1700,7 @@ export default function Conversation({
     };
 
   /*
-   * Düzenlenen mesajı Firestore'a kaydet.
+   * Save the edited message to Firestore.
    */
   const saveEditedMessage =
     async () => {
@@ -1736,7 +1717,7 @@ export default function Conversation({
       const originalText =
         (editingMessage.text || '').trim();
 
-      // Değişiklik yoksa Firestore'a gereksiz update gönderme.
+      // Do not send an update to Firestore if nothing changed.
       if (text === originalText) {
         setEditingMessage(null);
         setDraft('');
@@ -1777,12 +1758,12 @@ export default function Conversation({
         setShowGifPicker(false);
       } catch (error) {
         console.error(
-          'Mesaj düzenlenemedi:',
+          'The message could not be edited:',
           error
         );
 
         alert(
-          `Mesaj düzenlenemedi.\n${error.code || ''}\n${error.message || error}`
+          `The message could not be edited.\n${error.code || ''}\n${error.message || error}`
         );
       } finally {
         setEditSaving(false);
@@ -1790,7 +1771,7 @@ export default function Conversation({
     };
 
   /*
-   * Forward penceresini aç.
+   * Open the forward window.
    */
   const openForward =
     async (message) => {
@@ -1881,7 +1862,7 @@ export default function Conversation({
         );
       } catch (error) {
         console.error(
-          'Forward kullanıcıları alınamadı:',
+          'Could not load users to forward to:',
           error
         );
 
@@ -1896,10 +1877,10 @@ export default function Conversation({
     };
 
   /*
-   * Mesajı başka kişiye ilet.
+   * Forward the message to somebody else.
    */
   /*
-   * Mesajı başka kullanıcıya ilet
+   * Forward the message to somebody else.
    */
   const forwardToUser =
     async (targetUser) => {
@@ -1999,7 +1980,7 @@ export default function Conversation({
               senderName:
                 forwardMessage.userName ||
                 otherUser.displayName ||
-                'Kullanıcı',
+                'User',
 
               originalType:
                 forwardMessage.type ||
@@ -2024,7 +2005,7 @@ export default function Conversation({
 
             userName:
               currentUser.displayName ||
-              'CyberTalk Kullanıcısı',
+              'CyberTalk user',
 
             photoURL:
               currentUser.photoURL ||
@@ -2043,12 +2024,12 @@ export default function Conversation({
 
       } catch (error) {
         console.error(
-          'Mesaj iletilemedi:',
+          'The message could not be forwarded:',
           error
         );
 
         alert(
-          `Mesaj iletilemedi:\n${error.code || ''
+          `The message could not be forwarded:\n${error.code || ''
           }\n${error.message ||
           error
           }`
@@ -2056,7 +2037,7 @@ export default function Conversation({
       }
     };
   /*
-   * Mesaj menüsünü ekran içinde tut.
+   * Keep the message menu inside the screen.
    */
   const openMessageMenu =
     (
@@ -2127,8 +2108,8 @@ export default function Conversation({
     };
 
   /*
-   * Tek bir kullanıcı eyleminin iki submit event'i üretmesi halinde
-   * aynı mesajın iki kez gönderilmesini engelle.
+   * If one user action produces two submit events, do not send the
+   * same message twice.
    */
   const sendMessage =
     async (event) => {
@@ -2164,7 +2145,7 @@ export default function Conversation({
           onClick={() =>
             onViewProfile?.()
           }
-          title="Profili görüntüle"
+          title="View profile"
         >
           <Avatar
             user={otherUser}
@@ -2173,7 +2154,7 @@ export default function Conversation({
           <div>
             <strong>
               {otherUser.displayName ||
-                'CyberTalk Kullanıcısı'}
+                'CyberTalk user'}
             </strong>
 
             <span>
@@ -2218,7 +2199,7 @@ export default function Conversation({
                     onViewProfile?.();
                   }}
                 >
-                  Profili görüntüle
+                  View profile
                 </button>
 
                 <button
@@ -2231,8 +2212,8 @@ export default function Conversation({
                   }
                 >
                   {isPinned
-                    ? 'Sabitlemeyi kaldır'
-                    : 'Sohbeti sabitle'}
+                    ? 'Unpin chat'
+                    : 'Pin chat'}
                 </button>
 
                 <button
@@ -2245,8 +2226,8 @@ export default function Conversation({
                   }
                 >
                   {isMuted
-                    ? 'Sessizi kaldır'
-                    : 'Sohbeti sessize al'}
+                    ? 'Unmute chat'
+                    : 'Mute chat'}
                 </button>
 
                 <button
@@ -2259,8 +2240,8 @@ export default function Conversation({
                   }
                 >
                   {isArchived
-                    ? 'Arşivden çıkar'
-                    : 'Sohbeti arşivle'}
+                    ? 'Remove from archive'
+                    : 'Archive chat'}
                 </button>
 
                 <button
@@ -2270,7 +2251,7 @@ export default function Conversation({
                     deleteConversationForMe
                   }
                 >
-                  Sohbeti benden sil
+                  Delete chat for me
                 </button>
 
                 <button
@@ -2283,7 +2264,7 @@ export default function Conversation({
                     onCloseConversation?.();
                   }}
                 >
-                  Sohbeti kapat
+                  Close chat
                 </button>
 
               </div>
@@ -2303,13 +2284,12 @@ export default function Conversation({
             </div>
 
             <h2>
-              İlk mesajı gönder
+              Send the first message
             </h2>
 
             <p>
-              {otherUser.displayName ||
-                'Kullanıcı'} ile
-              konuşmayı başlat.
+              Start the conversation with{' '}
+                {otherUser.displayName || 'User'}.
             </p>
 
           </div>
@@ -2484,8 +2464,8 @@ export default function Conversation({
                 }}
               >
                 {editingMessage.type === 'text'
-                  ? 'Mesajı düzenliyorsun'
-                  : 'Açıklamayı düzenliyorsun'}
+                  ? 'Editing message'
+                  : 'Editing caption'}
               </strong>
               <span
                 style={{
@@ -2497,10 +2477,10 @@ export default function Conversation({
                 }}
               >
                 {editingMessage.type === 'file'
-                  ? editingMessage.fileName || 'Belge'
+                  ? editingMessage.fileName || 'Document'
                   : editingMessage.type === 'image'
-                    ? (editingMessage.text || 'Fotoğraf açıklaması yok')
-                    : (editingMessage.text || 'Mesaj')}
+                    ? (editingMessage.text || 'No caption')
+                    : (editingMessage.text || 'Message')}
               </span>
             </div>
 
@@ -2511,7 +2491,7 @@ export default function Conversation({
                 setDraft('');
                 setEditSaving(false);
               }}
-              aria-label="Düzenlemeyi iptal et"
+              aria-label="Cancel editing"
               style={{
                 width: '30px',
                 height: '30px',
@@ -2583,7 +2563,7 @@ export default function Conversation({
                       src={
                         photo.previewUrl
                       }
-                      alt="Seçilen fotoğraf"
+                      alt="Chosen for sending"
                     />
                   </button>
 
@@ -2641,7 +2621,7 @@ export default function Conversation({
 
             <img
               src={previewPhoto.previewUrl}
-              alt="Fotoğraf önizleme"
+              alt="Preview before sending"
               onClick={(event) =>
                 event.stopPropagation()
               }
@@ -2655,7 +2635,7 @@ export default function Conversation({
               <strong>
                 {replyTo.userName ||
                   otherUser.displayName ||
-                  'Kullanıcı'}
+                  'User'}
               </strong>
 
               <span>
@@ -2672,7 +2652,7 @@ export default function Conversation({
                   null
                 )
               }
-              aria-label="Cevabı kapat"
+              aria-label="Close reply"
             >
               ×
             </button>
@@ -2744,7 +2724,7 @@ export default function Conversation({
                   )
                 ) {
                   alert(
-                    'Sadece JPG, PNG, WEBP veya GIF seçebilirsin.'
+                    'You can choose JPG, PNG, WEBP or GIF files only.'
                   );
 
                   event.target.value = '';
@@ -2756,7 +2736,7 @@ export default function Conversation({
                   10 * 1024 * 1024
                 ) {
                   alert(
-                    'Fotoğraf en fazla 10 MB olabilir.'
+                    'A photo can be at most 10 MB.'
                   );
 
                   event.target.value = '';
@@ -2797,7 +2777,7 @@ export default function Conversation({
                   25 * 1024 * 1024
                 ) {
                   alert(
-                    'Belge en fazla 25 MB olabilir.'
+                    'A document can be at most 25 MB.'
                   );
 
                   event.target.value = '';
@@ -2817,7 +2797,7 @@ export default function Conversation({
               <button
                 type="button"
                 className="composer-plus-btn"
-                aria-label="Ekler"
+                aria-label="Attachments"
                 aria-expanded={showComposerTools}
                 onClick={() => {
                   setShowComposerTools(
@@ -2868,11 +2848,11 @@ export default function Conversation({
             placeholder={
               editingMessage
                 ? editingMessage.type === 'text'
-                  ? 'Mesajı düzenle...'
-                  : 'Açıklama ekle veya düzenle...'
+                  ? 'Edit message...'
+                  : 'Add or edit a caption...'
                 : replyTo
-                  ? 'Cevabını yaz...'
-                  : 'Mesaj yaz...'
+                  ? 'Write your reply...'
+                  : 'Write a message...'
             }
             style={{
               flex: '1 1 auto',
@@ -2920,12 +2900,11 @@ export default function Conversation({
             <div className="forward-header">
               <div>
                 <strong>
-                  Mesajı ilet
+                  Forward message
                 </strong>
 
                 <span>
-                  Kime göndermek
-                  istiyorsun?
+                  Who do you want to send it to?
                 </span>
               </div>
 
@@ -2943,13 +2922,11 @@ export default function Conversation({
 
             {forwardLoading ? (
               <div className="forward-state">
-                Kullanıcılar
-                yükleniyor...
+                Loading users...
               </div>
             ) : !usersForForward.length ? (
               <div className="forward-state">
-                İletilecek başka
-                kullanıcı bulunamadı.
+                There is no other user to forward to.
               </div>
             ) : (
               <div className="forward-users">
@@ -2975,12 +2952,12 @@ export default function Conversation({
                       <div>
                         <strong>
                           {user.displayName ||
-                            'CyberTalk Kullanıcısı'}
+                            'CyberTalk user'}
                         </strong>
 
                         <span>
                           @{user.username ||
-                            'kullanici'}
+                            'user'}
                         </span>
                       </div>
                     </button>

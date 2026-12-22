@@ -41,13 +41,13 @@ export default function EmojiPicker({
         <div className="emoji-picker">
             <div className="emoji-picker-header">
                 <strong>
-                    Emojiler
+                    Emojis
                 </strong>
 
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Kapat"
+                    aria-label="Close"
                 >
                     ×
                 </button>

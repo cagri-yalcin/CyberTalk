@@ -12,7 +12,7 @@ export async function uploadToCloudinary(
 ) {
     if (!file) {
         throw new Error(
-            'Yüklenecek dosya bulunamadı.'
+            'There is no file to upload.'
         );
     }
 
@@ -43,7 +43,7 @@ export async function uploadToCloudinary(
             await response.text();
 
         throw new Error(
-            `Cloudinary upload başarısız: ${response.status} ${errorText}`
+            `Cloudinary upload failed: ${response.status} ${errorText}`
         );
     }
 
@@ -52,7 +52,7 @@ export async function uploadToCloudinary(
 
     if (!data.secure_url) {
         throw new Error(
-            'Cloudinary güvenli URL döndürmedi.'
+            'Cloudinary did not return a secure URL.'
         );
     }
 

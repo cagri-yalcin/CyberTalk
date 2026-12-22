@@ -90,7 +90,7 @@ export default function App() {
           },
           (error) => {
             console.error(
-              'Profil dinleme başarısız:',
+              'Listening to the profile failed:',
               error
             );
 
@@ -111,7 +111,7 @@ export default function App() {
         <div className="loader-ring"></div>
 
         <strong>
-          CyberTalk hazırlanıyor...
+          Getting CyberTalk ready...
         </strong>
       </main>
     );
@@ -122,7 +122,7 @@ export default function App() {
       <main className="loading-screen">
         <div className="error-box">
           <strong>
-            Oturum hatası
+            Session error
           </strong>
 
           <p>

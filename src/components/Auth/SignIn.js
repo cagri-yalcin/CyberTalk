@@ -15,19 +15,19 @@ export default function SignIn() {
           <div className="brand-mark">CT</div>
           <div>
             <div className="brand-name">CyberTalk</div>
-            <div className="brand-subtitle">Güvenli iletişim platformu</div>
+            <div className="brand-subtitle">Secure communication platform</div>
           </div>
         </div>
 
-        <div className="eyebrow">◈ GİZLİLİK TASARIMIN TEMELİNDE</div>
-        <h1>Önem verdiğin insanlarla konuş.</h1>
+        <div className="eyebrow">◈ PRIVACY BY DESIGN</div>
+        <h1>Talk to the people you care about.</h1>
         <p className="auth-copy">
-          Gerçek zamanlı ve güvenli iletişim için geliştirilen CyberTalk.
+          CyberTalk is built for secure communication in real time.
         </p>
 
         <button className="google-btn" onClick={signIn}>
           <span className="google-icon">G</span>
-          Google ile devam et
+          Continue with Google
         </button>
 
         <div className="auth-foot">CyberTalk MVP · Secure Communication Platform</div>

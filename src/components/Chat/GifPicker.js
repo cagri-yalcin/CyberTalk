@@ -55,7 +55,7 @@ export default function GifPicker({
                 <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Kapat"
+                    aria-label="Close"
                 >
                     ×
                 </button>
@@ -68,7 +68,7 @@ export default function GifPicker({
                         event.target.value
                     )
                 }
-                placeholder="GIF ara..."
+                placeholder="Search GIFs..."
             />
 
             <div className="gif-grid">

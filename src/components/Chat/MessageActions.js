@@ -29,7 +29,7 @@ export default function MessageActions({
                             key={emoji}
                             type="button"
                             className="quick-reaction-btn"
-                            title={`${emoji} tepki`}
+                            title={`React with ${emoji}`}
                             onClick={() =>
                                 onReaction(
                                     message,
@@ -49,7 +49,7 @@ export default function MessageActions({
                     onReply(message)
                 }
             >
-                ↩ Cevapla
+                ↩ Reply
             </button>
 
             <button
@@ -58,7 +58,7 @@ export default function MessageActions({
                     onForward(message)
                 }
             >
-                ↗ İlet
+                ↗ Forward
             </button>
 
             <button
@@ -67,7 +67,7 @@ export default function MessageActions({
                     onCopy(message)
                 }
             >
-                ⧉ Kopyala
+                ⧉ Copy
             </button>
 
             {mine && ['text', 'image', 'file'].includes(message.type) && (
@@ -81,8 +81,8 @@ export default function MessageActions({
                     }}
                 >
                     {message.type === 'text'
-                        ? '✎ Düzenle'
-                        : '✎ Açıklamayı düzenle'}
+                        ? '✎ Edit'
+                        : '✎ Edit caption'}
                 </button>
             )}
 
@@ -95,7 +95,7 @@ export default function MessageActions({
                     )
                 }
             >
-                ❤️ Tepki ver
+                ❤️ React
             </button>
 
             <button
@@ -106,7 +106,7 @@ export default function MessageActions({
                     )
                 }
             >
-                Benden sil
+                Delete for me
             </button>
 
             {mine && (
@@ -119,7 +119,7 @@ export default function MessageActions({
                         )
                     }
                 >
-                    Herkesten sil
+                    Delete for everyone
                 </button>
             )}
         </div>

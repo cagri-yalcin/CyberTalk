@@ -37,7 +37,7 @@ export default function Shell({
   ] = useState(false);
 
   /*
-   * Kullanıcı profilini realtime dinle
+   * Listen to the user profile in real time
    */
   useEffect(() => {
     const unsubscribe =
@@ -52,7 +52,7 @@ export default function Shell({
           },
           (error) => {
             console.error(
-              'Profil dinlenemedi:',
+              'Could not listen to the profile:',
               error
             );
           }
@@ -62,10 +62,8 @@ export default function Shell({
   }, [user.uid]);
 
   /*
-   * CyberTalk Presence
-   *
-   * Realtime Database üzerinden
-   * online / offline durumunu takip eder.
+   * CyberTalk presence: tracks online / offline through the Realtime
+   * Database.
    */
   useEffect(() => {
     if (!user?.uid) {
@@ -88,8 +86,8 @@ export default function Shell({
 
         try {
           /*
-           * Bağlantı koparsa Firebase otomatik
-           * olarak offline durumunu yazar.
+           * If the connection drops, Firebase writes the offline state by
+           * itself.
            */
           await userStatusRef
             .onDisconnect()
@@ -101,7 +99,7 @@ export default function Shell({
             });
 
           /*
-           * Şu anda online.
+           * Online now.
            */
           await userStatusRef.set({
             isOnline: true,
@@ -111,7 +109,7 @@ export default function Shell({
           });
         } catch (error) {
           console.error(
-            'Presence güncellenemedi:',
+            'Presence could not be updated:',
             error
           );
         }
@@ -129,8 +127,7 @@ export default function Shell({
       );
 
       /*
-       * Uygulama düzgün şekilde kapanırsa
-       * hemen offline yap.
+       * If the app closes properly, go offline at once.
        */
       userStatusRef
         .set({
@@ -141,7 +138,7 @@ export default function Shell({
         })
         .catch((error) => {
           console.error(
-            'Offline durumu güncellenemedi:',
+            'Offline state could not be updated:',
             error
           );
         });
@@ -178,7 +175,7 @@ export default function Shell({
               </div>
 
               <div className="brand-subtitle">
-                Güvenli iletişim
+                Secure communication
               </div>
             </div>
           </div>
@@ -216,13 +213,13 @@ export default function Shell({
             <div className="current-user-text">
               <strong>
                 {ownUser.displayName ||
-                  'Kullanıcı'}
+                  'User'}
               </strong>
 
               <span>
                 {ownUser.username
                   ? `@${ownUser.username}`
-                  : 'Çevrimiçi'}
+                  : 'Online'}
               </span>
             </div>
 
@@ -242,7 +239,7 @@ export default function Shell({
                 event.target.value
               )
             }
-            placeholder="@kullanıcıadı ara..."
+            placeholder="Search @username..."
           />
         </div>
 
@@ -262,8 +259,8 @@ export default function Shell({
             <div className="sidebar-list-header">
               <div className="section-label">
                 {showArchived
-                  ? 'ARŞİVLENMİŞ'
-                  : 'SOHBETLER'}
+                  ? 'ARCHIVED'
+                  : 'CHATS'}
               </div>
 
               <button
@@ -280,8 +277,8 @@ export default function Shell({
                 }
               >
                 {showArchived
-                  ? 'Sohbetler'
-                  : 'Arşiv'}
+                  ? 'Chats'
+                  : 'Archive'}
               </button>
             </div>
 
@@ -329,17 +326,15 @@ export default function Shell({
             </div>
 
             <h1>
-              CyberTalk'a hoş geldin.
+              Welcome to CyberTalk.
             </h1>
 
             <p>
-              Bir sohbet seç veya
-              @kullanıcıadı ara.
+              Pick a chat or search for @username.
             </p>
 
             <span>
-              Gerçek zamanlı mesajlaşma ·
-              Firebase altyapısı
+              Real-time messaging · Powered by Firebase
             </span>
           </section>
         )}

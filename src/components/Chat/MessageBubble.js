@@ -10,12 +10,12 @@ function renderReplyPreview(message) {
         <div className="message-reply-preview">
             <strong>
                 {message.replyTo.senderName ||
-                    'Kullanıcı'}
+                    'User'}
             </strong>
 
             <span>
                 {message.replyTo.text ||
-                    'Mesaj'}
+                    'Message'}
             </span>
         </div>
     );
@@ -42,7 +42,7 @@ function renderContent(
                         src={message.fileUrl}
                         alt={
                             message.fileName ||
-                            'Fotoğraf'
+                            'Photo'
                         }
                         className="message-image"
                         onClick={(event) => {
@@ -82,7 +82,7 @@ function renderContent(
                         <div className="message-file-info">
                             <strong>
                                 {message.fileName ||
-                                    'Dosya'}
+                                    'File'}
                             </strong>
 
                             {message.fileSize && (
@@ -108,7 +108,7 @@ function renderContent(
             return (
                 <p>
                     {message.text ||
-                        'Mesaj'}
+                        'Message'}
                 </p>
             );
 
@@ -253,7 +253,7 @@ export default function MessageBubble({
 
                     {message.forwardedFrom && (
                         <div className="message-forwarded-label">
-                            ↗ İletildi
+                            ↗ Forwarded
                         </div>
                     )}
 
@@ -275,7 +275,7 @@ export default function MessageBubble({
                         {message.editedAt && (
                             <span
                                 className="message-edited-label"
-                                title="Bu mesaj düzenlendi"
+                                title="This message was edited"
                                 style={{
                                     fontSize: '10px',
                                     opacity: 0.72,
@@ -285,7 +285,7 @@ export default function MessageBubble({
                                     whiteSpace: 'nowrap',
                                 }}
                             >
-                                • düzenlendi
+                                • edited
                             </span>
                         )}
                         {mine && !message.pending && (
@@ -303,10 +303,10 @@ export default function MessageBubble({
                                 }}
                                 title={
                                     isRead
-                                        ? 'Okundu'
+                                        ? 'Read'
                                         : isDelivered
-                                            ? 'Gönderildi'
-                                            : 'Karşı taraf çevrimdışı'
+                                            ? 'Sent'
+                                            : 'The other person is offline'
                                 }
                             >
                                 {isRead
@@ -318,7 +318,7 @@ export default function MessageBubble({
                         )}
                         <span className="message-time">
                             {message.pending
-                                ? 'Gönderiliyor...'
+                                ? 'Sending...'
                                 : message.formattedTime}
                         </span>
                     </div>
@@ -337,7 +337,7 @@ export default function MessageBubble({
                     <div
                         role="dialog"
                         aria-modal="true"
-                        aria-label="Fotoğraf görüntüleyici"
+                        aria-label="Photo viewer"
                         onClick={() =>
                             setImageViewerOpen(false)
                         }
@@ -354,7 +354,7 @@ export default function MessageBubble({
                     >
                         <button
                             type="button"
-                            aria-label="Kapat"
+                            aria-label="Close"
                             onClick={(event) => {
                                 event.stopPropagation();
                                 setImageViewerOpen(false);
@@ -382,7 +382,7 @@ export default function MessageBubble({
                             src={message.fileUrl}
                             alt={
                                 message.fileName ||
-                                'Fotoğraf'
+                                'Photo'
                             }
                             onClick={(event) =>
                                 event.stopPropagation()

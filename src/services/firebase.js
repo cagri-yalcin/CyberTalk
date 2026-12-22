@@ -24,7 +24,7 @@ try {
   firebase.analytics();
 } catch (error) {
   console.warn(
-    'Analytics başlatılamadı:',
+    'Analytics could not be started:',
     error
   );
 }

@@ -93,8 +93,8 @@ service cloud.firestore {
     match /messages/{messageId} {
 
       /*
-       * Mesajları sadece bağlı oldukları
-       * sohbetin katılımcıları okuyabilir.
+       * Only participants of a conversation
+       * may read its messages.
        */
       allow read: if signedIn()
         && conversationParticipant(
@@ -102,7 +102,7 @@ service cloud.firestore {
         );
 
       /*
-       * Yeni mesaj oluşturma.
+       * Creating a new message.
        */
       allow create: if signedIn()
         && request.resource.data.uid ==
@@ -122,13 +122,13 @@ service cloud.firestore {
         );
 
       /*
-       * Mesaj güncellemeleri.
+       * Updating a message.
        */
       allow update: if signedIn()
         && (
 
           /*
-           * Herkesten silme.
+           * Deleting for everyone.
            */
           (
             resource.data.senderId ==
@@ -146,7 +146,7 @@ service cloud.firestore {
           ||
 
           /*
-           * Mesaj düzenleme.
+           * Editing a message.
            */
           (
             resource.data.senderId ==
@@ -172,7 +172,7 @@ service cloud.firestore {
           ||
 
           /*
-           * Reaction güncelleme.
+           * Updating reactions.
            */
           (
             conversationParticipant(
@@ -201,11 +201,11 @@ service cloud.firestore {
           ||
 
           /*
-           * Teslim edildi bilgisi.
+           * Delivery receipt.
            *
-           * Mesaj sahibi kendi mesajına,
-           * alıcının UID'sini deliveredTo listesine
-           * ekleyebilir.
+           * The sender may add the UID of
+           * the receiver to the deliveredTo list
+           * of their own message.
            */
           (
             resource.data.senderId ==
@@ -253,10 +253,10 @@ service cloud.firestore {
           ||
 
           /*
-           * Teslim edildi bilgisi:
-           * Mesaj sahibi, kendi mesajına
-           * alıcının UID'sini deliveredTo listesine
-           * ekleyebilir.
+           * Delivery receipt:
+           * The sender may add the UID of
+           * the receiver to the deliveredTo list
+           * of their own message.
            */
           (
             resource.data.senderId ==
@@ -304,10 +304,10 @@ service cloud.firestore {
           
 
           /*
-           * Okundu bilgisi:
+           * Read receipt:
            *
-           * Sohbet katılımcısı sadece kendi UID'sini
-           * readBy listesine ekleyebilir.
+           * A participant may add only their own
+           * UID to the readBy list.
            */
           (
             conversationParticipant(
@@ -355,7 +355,7 @@ service cloud.firestore {
     }
 
     /*
-     * "Benden sil" kayıtları.
+     * Records of "delete for me".
      */
     match /messageDeletions/{deletionId} {
 

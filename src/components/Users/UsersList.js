@@ -147,7 +147,7 @@ export default function UsersList({
             }
           } catch (error) {
             console.error(
-              'Kullanıcı aranamadı:',
+              'The user search failed:',
               error
             );
 
@@ -187,11 +187,11 @@ export default function UsersList({
     return (
       <div className="list-state">
         <strong>
-          @kullanıcıadı kullan
+          Use @username
         </strong>
 
         <span>
-          Örneğin: @aligungor
+          For example: @alexmorgan
         </span>
       </div>
     );
@@ -200,7 +200,7 @@ export default function UsersList({
   if (loading) {
     return (
       <div className="list-state">
-        Kullanıcı aranıyor...
+        Searching...
       </div>
     );
   }
@@ -212,11 +212,11 @@ export default function UsersList({
     return (
       <div className="list-state">
         <strong>
-          Kullanıcı bulunamadı
+          User not found
         </strong>
 
         <span>
-          Kullanıcı adını kontrol et.
+          Check the username.
         </span>
       </div>
     );
@@ -233,7 +233,7 @@ export default function UsersList({
   return (
     <div className="users-list">
       <div className="section-label">
-        ARAMA SONUCU
+        SEARCH RESULT
       </div>
 
       <button
@@ -252,7 +252,7 @@ export default function UsersList({
           <div className="user-row-main">
             <strong>
               {user.displayName ||
-                'CyberTalk Kullanıcısı'}
+                'CyberTalk user'}
             </strong>
 
             <span className="online-dot"></span>

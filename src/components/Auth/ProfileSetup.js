@@ -45,7 +45,7 @@ export default function ProfileSetup({
       )
     ) {
       setMessage(
-        'Kullanıcı adı 3-20 karakter olmalı ve sadece harf, rakam, nokta veya alt çizgi içermeli.'
+        'A username has 3-20 characters: letters, digits, dots and underscores only.'
       );
 
       return;
@@ -78,7 +78,7 @@ export default function ProfileSetup({
               .uid !== user.uid
           ) {
             throw new Error(
-              'Bu kullanıcı adı zaten kullanılıyor.'
+              'This username is already taken.'
             );
           }
 
@@ -114,19 +114,19 @@ export default function ProfileSetup({
       );
 
       /*
-       * Kullanıcı adı gerçekten Firestore'a
-       * yazıldıktan sonra uygulamaya geç.
+       * Enter the app only after the username has really been written to
+       * Firestore.
        */
       onComplete();
     } catch (error) {
       console.error(
-        'Kullanıcı adı kaydedilemedi:',
+        'The username could not be saved:',
         error
       );
 
       setMessage(
         error.message ||
-          'Kullanıcı adı kaydedilemedi.'
+          'The username could not be saved.'
       );
     } finally {
       setSaving(false);
@@ -148,23 +148,21 @@ export default function ProfileSetup({
             </div>
 
             <div className="brand-subtitle">
-              Profilini tamamla
+              Complete your profile
             </div>
           </div>
         </div>
 
         <div className="auth-eyebrow">
-          ◈ SON BİR ADIM
+          ◈ ONE LAST STEP
         </div>
 
         <h1>
-          Kullanıcı adını seç.
+          Choose your username.
         </h1>
 
         <p className="auth-copy">
-          İnsanların seni CyberTalk'ta
-          bulabilmesi için benzersiz bir
-          kullanıcı adı belirle.
+          Pick a unique username so that people can find you on CyberTalk.
         </p>
 
         <form
@@ -172,7 +170,7 @@ export default function ProfileSetup({
           className="auth-form"
         >
           <label>
-            Kullanıcı Adı
+            Username
 
             <div className="username-input">
               <span>@</span>
@@ -187,7 +185,7 @@ export default function ProfileSetup({
                     )
                   )
                 }
-                placeholder="kullaniciadi"
+                placeholder="username"
                 maxLength={20}
                 autoFocus
                 required
@@ -201,8 +199,8 @@ export default function ProfileSetup({
             disabled={saving}
           >
             {saving
-              ? 'Kaydediliyor...'
-              : 'CyberTalk Profilimi Oluştur'}
+              ? 'Saving...'
+              : 'Create my CyberTalk profile'}
           </button>
         </form>
 
@@ -222,11 +220,11 @@ export default function ProfileSetup({
           }
           disabled={saving}
         >
-          Farklı hesapla giriş yap
+          Sign in with another account
         </button>
 
         <div className="auth-foot">
-          CyberTalk · Güvenli iletişim platformu
+          CyberTalk · Secure communication platform
         </div>
 
       </section>

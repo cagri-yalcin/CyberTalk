@@ -16,37 +16,37 @@ import {
 function friendlyAuthError(error) {
   const map = {
     'auth/invalid-email':
-      'Geçerli bir e-posta adresi gir.',
+      'Enter a valid e-mail address.',
 
     'auth/user-not-found':
-      'Bu e-posta ile kayıtlı bir hesap bulunamadı.',
+      'There is no account with this e-mail address.',
 
     'auth/wrong-password':
-      'E-posta veya şifre hatalı.',
+      'Wrong e-mail address or password.',
 
     'auth/invalid-credential':
-      'E-posta veya şifre hatalı.',
+      'Wrong e-mail address or password.',
 
     'auth/email-already-in-use':
-      'Bu e-posta adresi zaten kullanılıyor.',
+      'This e-mail address is already in use.',
 
     'auth/weak-password':
-      'Şifre en az 6 karakter olmalı.',
+      'The password needs at least 6 characters.',
 
     'auth/popup-closed-by-user':
-      'Google giriş penceresi kapatıldı.',
+      'The Google sign-in window was closed.',
 
     'auth/popup-blocked':
-      'Tarayıcı açılır pencereyi engelledi.',
+      'The browser blocked the pop-up window.',
 
     'auth/operation-not-allowed':
-      'Bu giriş yöntemi Firebase tarafında etkin değil.',
+      'This sign-in method is not enabled in Firebase.',
   };
 
   return (
     map[error?.code] ||
     error?.message ||
-    'İşlem sırasında bir hata oluştu.'
+    'Something went wrong.'
   );
 }
 
@@ -139,7 +139,7 @@ export default function AuthPage() {
     ) {
       setPhotoFile(null);
       setMessage(
-        'Profil fotoğrafı JPG, PNG veya WEBP olmalı.'
+        'The profile photo must be a JPG, PNG or WEBP file.'
       );
       return;
     }
@@ -150,7 +150,7 @@ export default function AuthPage() {
     ) {
       setPhotoFile(null);
       setMessage(
-        'Profil fotoğrafı en fazla 5 MB olabilir.'
+        'The profile photo can be at most 5 MB.'
       );
       return;
     }
@@ -183,7 +183,7 @@ export default function AuthPage() {
       );
     } catch (error) {
       console.error(
-        'Giriş başarısız:',
+        'Sign-in failed:',
         error
       );
 
@@ -204,18 +204,18 @@ export default function AuthPage() {
         )
       ) {
         setMessage(
-          'E-posta veya şifre yanlış.'
+          'Wrong e-mail address or password.'
         );
       } else if (
         error?.code ===
         'auth/invalid-email'
       ) {
         setMessage(
-          'Geçerli bir e-posta adresi gir.'
+          'Enter a valid e-mail address.'
         );
       } else {
         setMessage(
-          'Giriş yapılamadı. Lütfen bilgilerini kontrol et.'
+          'Could not sign in. Please check your details.'
         );
       }
     } finally {
@@ -265,14 +265,14 @@ export default function AuthPage() {
         cleanName.length < 2
       ) {
         setMessage(
-          'Ad soyad en az 2 karakter olmalı.'
+          'The full name needs at least 2 characters.'
         );
         return;
       }
 
       if (!cleanEmail) {
         setMessage(
-          'E-posta adresi gerekli.'
+          'An e-mail address is required.'
         );
         return;
       }
@@ -281,7 +281,7 @@ export default function AuthPage() {
         password.length < 6
       ) {
         setMessage(
-          'Şifre en az 6 karakter olmalı.'
+          'The password needs at least 6 characters.'
         );
         return;
       }
@@ -290,14 +290,14 @@ export default function AuthPage() {
         password !== passwordAgain
       ) {
         setMessage(
-          'Şifreler eşleşmiyor.'
+          'The passwords do not match.'
         );
         return;
       }
 
       if (!gender) {
         setMessage(
-          'Lütfen cinsiyet seçimini yap.'
+          'Please choose an option for gender.'
         );
         return;
       }
@@ -321,9 +321,8 @@ export default function AuthPage() {
         }
 
         /*
-         * Burada username YOK.
-         * Kullanıcı adı bir sonraki
-         * ProfileSetup adımında alınacak.
+         * There is no username yet; it is chosen in the next step,
+         * ProfileSetup.
          */
         await db
           .collection('users')
@@ -357,13 +356,12 @@ export default function AuthPage() {
           });
 
         /*
-         * Auth user üzerinde updateProfile
-         * kullanmıyoruz. Firestore bizim
-         * profil kaynağımız.
+         * updateProfile is not used on the auth user. Firestore is our
+         * source for profiles.
          */
       } catch (error) {
         console.error(
-          'Kayıt işlemi başarısız:',
+          'Registration failed:',
           error
         );
 
@@ -384,7 +382,7 @@ export default function AuthPage() {
 
       if (!cleanEmail) {
         setMessage(
-          'Önce e-posta adresini gir.'
+          'Enter your e-mail address first.'
         );
         return;
       }
@@ -398,7 +396,7 @@ export default function AuthPage() {
         );
 
         setMessage(
-          'Şifre sıfırlama bağlantısı e-posta adresine gönderildi.'
+          'A link to reset your password was sent to your e-mail address.'
         );
       } catch (error) {
         setMessage(
@@ -423,24 +421,23 @@ export default function AuthPage() {
             </div>
 
             <div className="brand-subtitle">
-              Güvenli iletişim platformu
+              Secure communication platform
             </div>
           </div>
         </div>
 
         <div className="auth-eyebrow">
-          ◈ CYBERTALK HESABI
+          ◈ CYBERTALK ACCOUNT
         </div>
 
         {mode === 'login' && (
           <>
             <h1>
-              Tekrar hoş geldin.
+              Welcome back.
             </h1>
 
             <p className="auth-copy">
-              Hesabına giriş yap ve
-              konuşmaya devam et.
+              Sign in and pick up the conversation.
             </p>
 
             <form
@@ -448,7 +445,7 @@ export default function AuthPage() {
               className="auth-form"
             >
               <label>
-                E-posta
+                E-mail
 
                 <input
                   value={email}
@@ -459,13 +456,13 @@ export default function AuthPage() {
                   }
                   type="email"
                   autoComplete="email"
-                  placeholder="ornek@mail.com"
+                  placeholder="name@example.com"
                   required
                 />
               </label>
 
               <label>
-                Şifre
+                Password
 
                 <input
                   value={password}
@@ -487,13 +484,13 @@ export default function AuthPage() {
                 disabled={loading}
               >
                 {loading
-                  ? 'Giriş yapılıyor...'
-                  : 'Giriş Yap'}
+                  ? 'Signing in...'
+                  : 'Sign in'}
               </button>
             </form>
 
             <div className="divider">
-              <span>veya</span>
+              <span>or</span>
             </div>
 
             <button
@@ -508,7 +505,7 @@ export default function AuthPage() {
                 G
               </span>
 
-              Google ile devam et
+              Continue with Google
             </button>
 
             <div className="auth-links">
@@ -520,7 +517,7 @@ export default function AuthPage() {
                   )
                 }
               >
-                Şifremi unuttum
+                Forgot password
               </button>
 
               <span>·</span>
@@ -533,7 +530,7 @@ export default function AuthPage() {
                   )
                 }
               >
-                Hesap oluştur
+                Create account
               </button>
             </div>
           </>
@@ -542,12 +539,11 @@ export default function AuthPage() {
         {mode === 'register' && (
           <>
             <h1>
-              CyberTalk'a katıl.
+              Join CyberTalk.
             </h1>
 
             <p className="auth-copy">
-              Hesabını oluştur, ardından
-              kullanıcı adını belirle.
+              Create your account, then choose a username.
             </p>
 
             <form
@@ -555,7 +551,7 @@ export default function AuthPage() {
               className="auth-form"
             >
               <label>
-                Ad Soyad
+                Full name
 
                 <input
                   value={fullName}
@@ -564,14 +560,14 @@ export default function AuthPage() {
                       event.target.value
                     )
                   }
-                  placeholder="Ad Soyad"
+                  placeholder="Full name"
                   autoComplete="name"
                   required
                 />
               </label>
 
               <label>
-                E-posta
+                E-mail
 
                 <input
                   value={email}
@@ -582,13 +578,13 @@ export default function AuthPage() {
                   }
                   type="email"
                   autoComplete="email"
-                  placeholder="ornek@mail.com"
+                  placeholder="name@example.com"
                   required
                 />
               </label>
 
               <label>
-                Şifre
+                Password
 
                 <input
                   value={password}
@@ -599,13 +595,13 @@ export default function AuthPage() {
                   }
                   type="password"
                   autoComplete="new-password"
-                  placeholder="En az 6 karakter"
+                  placeholder="At least 6 characters"
                   required
                 />
               </label>
 
               <label>
-                Şifre Tekrar
+                Repeat password
 
                 <input
                   value={
@@ -620,13 +616,13 @@ export default function AuthPage() {
                   }
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Şifreni tekrar yaz"
+                  placeholder="Type your password again"
                   required
                 />
               </label>
 
               <label>
-                Cinsiyet
+                Gender
 
                 <select
                   value={gender}
@@ -638,19 +634,19 @@ export default function AuthPage() {
                   required
                 >
                   <option value="">
-                    Seçiniz
+                    Select
                   </option>
 
                   <option value="male">
-                    Erkek
+                    Male
                   </option>
 
                   <option value="female">
-                    Kadın
+                    Female
                   </option>
 
                   <option value="prefer-not-to-say">
-                    Belirtmek istemiyorum
+                    Prefer not to say
                   </option>
                 </select>
               </label>
@@ -662,7 +658,7 @@ export default function AuthPage() {
                       src={
                         photoPreview
                       }
-                      alt="Profil önizleme"
+                      alt="Profile preview"
                     />
                   ) : (
                     <span>
@@ -673,15 +669,15 @@ export default function AuthPage() {
 
                 <div className="profile-photo-copy">
                   <strong>
-                    Profil fotoğrafı
+                    Profile photo
                   </strong>
 
                   <span>
-                    İsteğe bağlı · JPG, PNG veya WEBP
+                    Optional · JPG, PNG or WEBP
                   </span>
 
                   <label className="photo-select-btn">
-                    Fotoğraf seç
+                    Choose photo
 
                     <input
                       type="file"
@@ -700,14 +696,14 @@ export default function AuthPage() {
                 disabled={loading}
               >
                 {loading
-                  ? 'Hesap oluşturuluyor...'
-                  : 'Hesap Oluştur'}
+                  ? 'Creating account...'
+                  : 'Create account'}
               </button>
             </form>
 
             <div className="auth-links centered">
               <span>
-                Zaten hesabın var mı?
+                Already have an account?
               </span>
 
               <button
@@ -718,7 +714,7 @@ export default function AuthPage() {
                   )
                 }
               >
-                Giriş yap
+                Sign in
               </button>
             </div>
           </>
@@ -727,13 +723,12 @@ export default function AuthPage() {
         {mode === 'forgot' && (
           <>
             <h1>
-              Şifreni yenile.
+              Reset your password.
             </h1>
 
             <p className="auth-copy">
-              E-posta adresini gir. Sana
-              şifre sıfırlama bağlantısı
-              gönderelim.
+              Enter your e-mail address and we will send you a link to reset
+              your password.
             </p>
 
             <form
@@ -743,7 +738,7 @@ export default function AuthPage() {
               className="auth-form"
             >
               <label>
-                E-posta
+                E-mail
 
                 <input
                   value={email}
@@ -754,7 +749,7 @@ export default function AuthPage() {
                   }
                   type="email"
                   autoComplete="email"
-                  placeholder="ornek@mail.com"
+                  placeholder="name@example.com"
                   required
                 />
               </label>
@@ -765,8 +760,8 @@ export default function AuthPage() {
                 disabled={loading}
               >
                 {loading
-                  ? 'Gönderiliyor...'
-                  : 'Sıfırlama Bağlantısı Gönder'}
+                  ? 'Sending...'
+                  : 'Send reset link'}
               </button>
             </form>
 
@@ -779,7 +774,7 @@ export default function AuthPage() {
                   )
                 }
               >
-                Giriş ekranına dön
+                Back to sign-in
               </button>
             </div>
           </>
@@ -792,7 +787,7 @@ export default function AuthPage() {
         )}
 
         <div className="auth-foot">
-          CyberTalk · Güvenli iletişim platformu
+          CyberTalk · Secure communication platform
         </div>
       </section>
     </main>
