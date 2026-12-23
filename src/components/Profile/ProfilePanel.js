@@ -679,8 +679,7 @@ export default function ProfilePanel({
                     </span>
 
                     <strong>
-                      {profile?.email ||
-                        user.email ||
+                      {auth.currentUser?.email ||
                         '—'}
                     </strong>
                   </div>

@@ -103,7 +103,10 @@ test('a first sign-in with Google can choose a username', async () => {
   await assertSucceeds(runTransaction(db, async (t) => {
     await t.get(doc(db, 'usernames', 'dave1'));
     t.set(doc(db, 'usernames', 'dave1'), { uid: 'dave' }, { merge: true });
-    t.set(doc(db, 'users', 'dave'), { uid: 'dave', username: 'dave1' }, { merge: true });
+    t.set(doc(db, 'users', 'dave'), {
+      uid: 'dave', username: 'dave1', displayName: 'Dave', about: '', photoURL: '',
+      role: 'user', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }, { merge: true });
   }));
 });
 

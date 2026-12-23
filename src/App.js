@@ -15,6 +15,7 @@ import './styles/chat-list.css';
 import {
   auth,
   db,
+  firebase,
 } from './services/firebase';
 
 import AuthPage from './components/Auth/AuthPage';
@@ -74,6 +75,24 @@ export default function App() {
               snapshot.exists
                 ? snapshot.data() || {}
                 : {};
+
+            /*
+             * Profiles from before December 2026 still carry the e-mail
+             * address, where every signed-in user can read it.
+             */
+            if ('email' in data) {
+              snapshot.ref
+                .update({
+                  email:
+                    firebase.firestore.FieldValue.delete(),
+                })
+                .catch((error) => {
+                  console.error(
+                    'The e-mail address could not be removed from the profile:',
+                    error
+                  );
+                });
+            }
 
             const username =
               typeof data.username ===

@@ -72,6 +72,15 @@ export default function ProfileSetup({
               usernameRef
             );
 
+          /*
+           * After a first sign-in with Google there is no profile yet.
+           * Firestore wants all reads before the first write.
+           */
+          const profileSnapshot =
+            await transaction.get(
+              profileRef
+            );
+
           if (
             usernameSnapshot.exists &&
             usernameSnapshot.data()
@@ -102,6 +111,23 @@ export default function ProfileSetup({
 
               username:
                 cleanUsername,
+
+              ...(profileSnapshot.exists
+                ? {}
+                : {
+                    displayName:
+                      user.displayName || '',
+
+                    about: '',
+
+                    photoURL:
+                      user.photoURL || '',
+
+                    role: 'user',
+
+                    createdAt:
+                      firebase.firestore.FieldValue.serverTimestamp(),
+                  }),
 
               updatedAt:
                 firebase.firestore.FieldValue.serverTimestamp(),

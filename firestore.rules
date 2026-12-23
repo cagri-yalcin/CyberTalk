@@ -1,5 +1,7 @@
 rules_version = '2';
 
+// Every rule here has a test in rules-tests/, run in the Firestore emulator.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -8,46 +10,60 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return signedIn()
-        && request.auth.uid == userId;
+      return signedIn() && request.auth.uid == userId;
     }
 
     function isAdmin() {
       return signedIn()
-        && get(
-          /databases/$(database)/documents/users/$(request.auth.uid)
-        ).data.role == 'admin';
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function conversationParticipant(
-      conversationId
-    ) {
-      return signedIn()
-        && request.auth.uid in get(
-          /databases/$(database)/documents/conversations/$(conversationId)
-        ).data.participants;
+    /*
+     * The id of a conversation is made of its two user ids: "uidA_uidB".
+     * Who takes part is read from the id, which never changes, and not from
+     * a field that a participant could edit.
+     */
+    function members(conversationId) {
+      return conversationId.split('_');
     }
 
-    function conversationParticipantAfter(
-      conversationId
-    ) {
-      return signedIn()
-        && request.auth.uid in getAfter(
-          /databases/$(database)/documents/conversations/$(conversationId)
-        ).data.participants;
+    function takesPart(conversationId) {
+      return signedIn() && request.auth.uid in members(conversationId);
     }
+
+    /* ---- Profiles: every signed-in user can read them ---- */
 
     match /users/{userId} {
+
+      // An e-mail address does not belong in a document everybody can read.
+      // The owner sees their own from Firebase Authentication.
+      function noEmail() {
+        return !('email' in request.resource.data);
+      }
+
+      // The username shown must be the one reserved in /usernames.
+      function ownUsername() {
+        let name = request.resource.data.get('username', '');
+        return name == ''
+          || (resource != null && resource.data.get('username', '') == name)
+          || getAfter(/databases/$(database)/documents/usernames/$(name)).data.uid == userId;
+      }
+
       allow read: if signedIn();
 
       allow create: if isOwner(userId)
-        && request.resource.data.role == 'user';
+        && request.resource.data.role == 'user'
+        && noEmail()
+        && ownUsername();
 
-      allow update: if isAdmin()
-        || (
-          isOwner(userId)
-          && request.resource.data.role ==
-             resource.data.role
+      allow update: if noEmail()
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && request.resource.data.get('role', 'user') == resource.data.get('role', 'user')
+            && ownUsername()
+          )
         );
 
       allow delete: if false;
@@ -57,321 +73,143 @@ service cloud.firestore {
       allow read: if signedIn();
 
       allow create: if signedIn()
-        && request.resource.data.uid ==
-           request.auth.uid;
+        && request.resource.data.uid == request.auth.uid;
 
       allow update: if signedIn()
-        && resource.data.uid ==
-           request.auth.uid
-        && request.resource.data.uid ==
-           request.auth.uid;
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
 
       allow delete: if false;
     }
+
+    /* ---- Conversations ---- */
 
     match /conversations/{conversationId} {
-      allow read: if signedIn()
-        && request.auth.uid in
-           resource.data.participants;
 
-      allow create: if signedIn()
-        && request.resource.data.participants is list
-        && request.resource.data.participants.size() == 2
-        && request.auth.uid in
-           request.resource.data.participants;
+      // The participants are the two users of the id, nobody else.
+      function sameMembers() {
+        let ids = members(conversationId);
+        return ids.size() == 2
+          && ids[0] != ids[1]
+          && request.resource.data.participants is list
+          && request.resource.data.participants.size() == 2
+          && request.resource.data.participants.toSet() == ids.toSet();
+      }
 
-      allow update: if signedIn()
-        && request.auth.uid in
-           resource.data.participants
-        && request.resource.data.participants is list
-        && request.auth.uid in
-           request.resource.data.participants;
+      // Pinned, muted, archived and deleted are personal: a user adds or
+      // removes only their own id.
+      function onlyOwn(field) {
+        let old = (resource == null ? [] : resource.data.get(field, [])).toSet();
+        let now = request.resource.data.get(field, []).toSet();
+        return old.difference(now).union(now.difference(old)).hasOnly([request.auth.uid]);
+      }
+
+      function personalListsAreOwn() {
+        return onlyOwn('pinnedBy')
+          && onlyOwn('mutedBy')
+          && onlyOwn('archivedBy')
+          && onlyOwn('deletedFor');
+      }
+
+      // "get" also answers for a chat that does not exist yet.
+      allow get: if takesPart(conversationId);
+
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow create, update: if takesPart(conversationId)
+        && sameMembers()
+        && personalListsAreOwn();
 
       allow delete: if false;
     }
+
+    /* ---- Messages ---- */
 
     match /messages/{messageId} {
 
-      /*
-       * Only participants of a conversation
-       * may read its messages.
-       */
+      function changes(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+      }
+
+      function isSender() {
+        return signedIn() && resource.data.senderId == request.auth.uid;
+      }
+
+      // Exactly one id was added to a list and nothing was taken out.
+      function addsOnly(field, uid) {
+        let old = resource.data.get(field, []);
+        let now = request.resource.data.get(field, []);
+        return now is list
+          && now.size() == old.size() + 1
+          && now.hasAll(old)
+          && uid in now
+          && !(uid in old);
+      }
+
       allow read: if signedIn()
-        && conversationParticipant(
-          resource.data.conversationId
+        && (
+          takesPart(resource.data.conversationId)
+          || resource.data.senderId == request.auth.uid
+          || resource.data.receiverId == request.auth.uid
         );
 
-      /*
-       * Creating a new message.
-       */
-      allow create: if signedIn()
-        && request.resource.data.uid ==
-           request.auth.uid
-        && request.resource.data.senderId ==
-           request.auth.uid
-        && request.resource.data.receiverId is string
-        && request.resource.data.conversationId is string
-        && (
-          conversationParticipant(
-            request.resource.data.conversationId
-          )
-          ||
-          conversationParticipantAfter(
-            request.resource.data.conversationId
-          )
+      allow create: if takesPart(request.resource.data.conversationId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.receiverId != request.auth.uid
+        && request.resource.data.receiverId in members(request.resource.data.conversationId);
+
+      allow update: if
+        // Delete for everyone
+        (isSender() && changes(['deletedForEveryone', 'deletedAt']))
+
+        // Edit the text
+        || (
+          isSender()
+          && changes(['text', 'editedAt'])
+          && request.resource.data.text is string
+          && request.resource.data.editedAt is timestamp
+          && resource.data.type in ['text', 'image', 'file']
+        )
+
+        // React: only under the own user id
+        || (
+          takesPart(resource.data.conversationId)
+          && changes(['reactions'])
+          && request.resource.data.get('reactions', {})
+            .diff(resource.data.get('reactions', {}))
+            .affectedKeys()
+            .hasOnly([request.auth.uid])
+        )
+
+        // Delivered: the sender notes that the receiver has it
+        || (
+          isSender()
+          && changes(['deliveredTo'])
+          && addsOnly('deliveredTo', resource.data.receiverId)
+        )
+
+        // Read: a participant adds themselves
+        || (
+          takesPart(resource.data.conversationId)
+          && changes(['readBy'])
+          && addsOnly('readBy', request.auth.uid)
         );
-
-      /*
-       * Updating a message.
-       */
-      allow update: if signedIn()
-        && (
-
-          /*
-           * Deleting for everyone.
-           */
-          (
-            resource.data.senderId ==
-              request.auth.uid
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'deletedForEveryone',
-                'deletedAt'
-              ])
-          )
-
-          ||
-
-          /*
-           * Editing a message.
-           */
-          (
-            resource.data.senderId ==
-              request.auth.uid
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'text',
-                'editedAt'
-              ])
-
-            && request.resource.data.text is string
-            && request.resource.data.editedAt is timestamp
-            && (
-              resource.data.type == 'text'
-              || resource.data.type == 'image'
-              || resource.data.type == 'file'
-            )
-          )
-
-          ||
-
-          /*
-           * Updating reactions.
-           */
-          (
-            conversationParticipant(
-              resource.data.conversationId
-            )
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'reactions'
-              ])
-
-            && request.resource.data
-              .get('reactions', {})
-              .diff(
-                resource.data
-                  .get('reactions', {})
-              )
-              .affectedKeys()
-              .hasOnly([
-                request.auth.uid
-              ])
-          )
-
-          ||
-
-          /*
-           * Delivery receipt.
-           *
-           * The sender may add the UID of
-           * the receiver to the deliveredTo list
-           * of their own message.
-           */
-          (
-            resource.data.senderId ==
-              request.auth.uid
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'deliveredTo'
-              ])
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              is list
-
-            && resource.data
-              .get('deliveredTo', [])
-              is list
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .hasAll(
-                resource.data
-                  .get('deliveredTo', [])
-              )
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .size()
-              ==
-              resource.data
-                .get('deliveredTo', [])
-                .size()
-              + 1
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .hasAny([
-                resource.data.receiverId
-              ])
-          )
-
-          )
-          ||
-
-          /*
-           * Delivery receipt:
-           * The sender may add the UID of
-           * the receiver to the deliveredTo list
-           * of their own message.
-           */
-          (
-            resource.data.senderId ==
-              request.auth.uid
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'deliveredTo'
-              ])
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              is list
-
-            && resource.data
-              .get('deliveredTo', [])
-              is list
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .hasAll(
-                resource.data
-                  .get('deliveredTo', [])
-              )
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .size()
-              ==
-              resource.data
-                .get('deliveredTo', [])
-                .size()
-              + 1
-
-            && request.resource.data
-              .get('deliveredTo', [])
-              .hasAny([
-                resource.data.receiverId
-              ])
-          )
-
-          ||
-          
-
-          /*
-           * Read receipt:
-           *
-           * A participant may add only their own
-           * UID to the readBy list.
-           */
-          (
-            conversationParticipant(
-              resource.data.conversationId
-            )
-
-            && request.resource.data
-              .diff(resource.data)
-              .affectedKeys()
-              .hasOnly([
-                'readBy'
-              ])
-
-            && request.resource.data
-              .get('readBy', [])
-              is list
-
-            && resource.data
-              .get('readBy', [])
-              is list
-
-            && request.resource.data
-              .get('readBy', [])
-              .hasAll(
-                resource.data
-                  .get('readBy', [])
-              )
-
-            && request.resource.data
-              .get('readBy', [])
-              .size()
-              ==
-              resource.data
-                .get('readBy', [])
-                .size()
-              + 1
-
-            && request.auth.uid in
-              request.resource.data
-                .get('readBy', [])
-          )
-        
 
       allow delete: if false;
     }
 
-    /*
-     * Records of "delete for me".
-     */
-    match /messageDeletions/{deletionId} {
+    /* ---- "Delete for me" ---- */
 
-      allow read: if signedIn()
-        && resource.data.uid ==
-           request.auth.uid;
+    match /messageDeletions/{deletionId} {
+      allow read, delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
 
       allow create: if signedIn()
-        && request.resource.data.uid ==
-           request.auth.uid
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.messageId is string
         && request.resource.data.conversationId is string;
-
-      allow delete: if signedIn()
-        && resource.data.uid ==
-           request.auth.uid;
 
       allow update: if false;
     }

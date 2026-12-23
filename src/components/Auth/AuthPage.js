@@ -340,10 +340,6 @@ export default function AuthPage() {
 
             about: '',
 
-            email:
-              credential.user.email ||
-              cleanEmail,
-
             photoURL,
 
             role: 'user',

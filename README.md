@@ -29,12 +29,22 @@ A web client can be changed by whoever runs it, so the checks that count are not
 
 - Nobody reads anything without signing in.
 - A profile can be changed only by its owner, and nobody can give themselves the `admin` role.
-- Only participants of a conversation can read its messages.
+- An e-mail address cannot be written into a profile, because every signed-in user can read profiles.
+- Nobody can show the username of somebody else.
+- Only the two users of a conversation can read its messages, and neither of them can let a third person in.
+- Pinning, muting, archiving and removing a chat work only for yourself.
 - Only the sender can edit a message or delete it for everyone.
 - Read receipts and reactions can be written only under your own user id.
 
-Known gap: every signed-in user can read every profile document, the e-mail field included. It should move to a
-document only its owner can read.
+Each of these is a test in [`rules-tests/`](rules-tests), 26 in all, run against the real rules in the Firestore emulator
+on every push. The first run, against the rules as they were before, failed 10 of them: a participant could add a third person
+who could then read the whole chat, and a first sign-in with Google was refused.
+
+```bash
+cd rules-tests && npm ci && npm test   # needs Java 25
+```
+
+Not covered: the rules of the Realtime Database (online / offline) live in the Firebase console, not in this repository.
 
 Messages are protected by these rules and by TLS on the way. They are **not** end-to-end encrypted: whoever
 administers the Firebase project can read them.
@@ -70,6 +80,7 @@ src/
 ├── services/       Firebase, chat, uploads
 └── styles/
 firestore.rules     who may read and write what
+rules-tests/        tests for them, in the Firestore emulator
 functions/          Cloud Functions (from the starting project, not adapted yet)
 ```
 
