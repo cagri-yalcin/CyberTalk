@@ -6,6 +6,10 @@ Built with React and Firebase. Under active development.
 
 [Türkçe özet](#türkçe-özet)
 
+![A chat in CyberTalk](docs/chat.png)
+
+<sub>The real interface with invented people and messages.</sub>
+
 ## What it does
 
 | Area | Features |
