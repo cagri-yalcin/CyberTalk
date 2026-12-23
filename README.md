@@ -44,7 +44,8 @@ who could then read the whole chat, and a first sign-in with Google was refused.
 cd rules-tests && npm ci && npm test   # needs Java 25
 ```
 
-Not covered: the rules of the Realtime Database (online / offline) live in the Firebase console, not in this repository.
+The Realtime Database holds only online / offline; its rules are in [`database.rules.json`](database.rules.json) and have no
+tests yet: signed-in users read, and everybody writes only their own status.
 
 Messages are protected by these rules and by TLS on the way. They are **not** end-to-end encrypted: whoever
 administers the Firebase project can read them.
@@ -70,7 +71,7 @@ npm start
 ```
 
 The app connects to the Firebase project in `src/services/firebase.js`. To use your own, put your web configuration
-there, enable the Google and e-mail sign-in methods, and deploy the rules with `firebase deploy --only firestore:rules`.
+there, enable the Google and e-mail sign-in methods, and deploy the rules with `firebase deploy --only firestore:rules,database`.
 
 ## Structure
 
@@ -80,6 +81,7 @@ src/
 ├── services/       Firebase, chat, uploads
 └── styles/
 firestore.rules     who may read and write what
+database.rules.json who may see and set online / offline
 rules-tests/        tests for them, in the Firestore emulator
 functions/          Cloud Functions (from the starting project, not adapted yet)
 ```
